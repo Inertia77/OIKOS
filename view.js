@@ -1,5 +1,5 @@
 'use strict';
-const form=document.querySelector('form');
+const form=document.querySelector('#calculator');
 const report=document.querySelector('#report');
 const message=document.querySelector('#message');
 const money=n=>n.toLocaleString('ja-JP')+' 円';

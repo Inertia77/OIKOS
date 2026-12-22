@@ -3,13 +3,47 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; form-action 'none'; base-uri 'none'">
-<title>OIKOS · 现金流情景比较</title>
+<title>OIKOS · 个人经济总览</title>
 <link rel="stylesheet" href="style.css">
 <main>
-<header>OIKOS　 /　 01　现金流</header>
-<h1>做一个副业项目，<br>手里的钱会怎么变？</h1>
-<p>按日元估算。输入只用于当前页面计算，应用不会保存或上传。收入和成本按每月固定金额计算。</p>
-<form autocomplete="off">
+<header>OIKOS　 /　个人经济管理</header>
+<p class="notice">仅限本页临时试算 · 金额单位为日元。刷新或关闭会清空输入，应用不保存、不上传。</p>
+<nav><a href="#overview">经济总览</a><a href="#career">职业与副业</a><a href="#simulate">情景比较</a></nav>
+<div id="overview" class="hero">
+<small>01　 /　 净资产　JPY</small>
+<h1 id="net">—</h1>
+<div class="metrics">
+<div>总资产<b id="assets">—</b></div>
+<div>每月结余<b id="surplus">—</b></div>
+<div>现金可支撑<b id="coverage">—</b></div>
+</div>
+</div>
+<form id="balance" autocomplete="off">
+<section><h2>资产与负债</h2>
+<label>可动用现金<input name="reserve" inputmode="numeric"></label>
+<label>现金以外的资产估值<input name="other" inputmode="numeric"></label>
+<label>未偿负债总额<input name="debt" inputmode="numeric"></label>
+</section>
+<section><h2>每月现金流</h2>
+<label>每月到手收入合计<input name="income" inputmode="numeric"></label>
+<label>每月现金流出（含还款）<input name="expenses" inputmode="numeric"></label>
+<label>现金储备目标（选填）<input name="goal" inputmode="numeric"></label>
+</section>
+</form>
+<section><h2>储备进度</h2>
+<progress max="100" value="0" hidden></progress>
+<p id="gap" role="status"></p>
+<small>按收入中断、每月流出不变估算可支撑月数。空白表示未知，无该项请填 0。</small></section>
+<article id="career">
+<h2>02　 /　 职业与副业</h2>
+<!-- strategy -->
+<p>分别记录每条路线的判断依据。试算只计入相对现状的增量，已计入月收入的部分无需重复填写。</p>
+<div id="routes"></div>
+</article>
+<article id="simulate">
+<h2>03　 /　 现金流情景比较</h2>
+<p id="source">可独立试算，也可从上方选择路线带入数据。</p>
+<form id="calculator" autocomplete="off">
 <section><h2>现有收支</h2>
 <label>可动用余额<input name="reserve" inputmode="numeric" required></label>
 <label>每月到手收入<input name="income" inputmode="numeric" required></label>
@@ -29,6 +63,8 @@
 <details><summary>每月可动用余额</summary>
 <table><thead><tr><th>月份</th><th>维持现状</th><th>启动项目</th></tr></thead><tbody></tbody></table></details>
 </section>
+</article>
 </main>
 <script src="cashflow.js"></script><script src="view.js"></script>
+<script src="overview.js"></script>
 </html>

@@ -17,3 +17,23 @@ button,summary{cursor:pointer}
 strong{font-size:30px;overflow-wrap:anywhere;color:#14695c}
 table{width:100%;text-align:right;table-layout:fixed;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
 td{border-top:1px solid #dee6e1;padding:7px 0}
+nav{display:flex;gap:18px;flex-wrap:wrap;font-size:14px}
+a{color:#145247;text-underline-offset:5px}
+.hero{background:#103e36;color:#f6f7ed;padding:clamp(18px,4vw,36px);border-radius:20px;margin:20px 0}
+.hero h1{margin:10px 0 22px;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(160px,100%),1fr));gap:14px;border-top:1px solid #54786c;padding-top:16px;color:#bbd8cc;font-size:14px}
+b{display:block;color:white;font-size:20px;overflow-wrap:anywhere}
+article{margin-top:36px}
+form+section,details+details{margin-top:14px}
+progress{width:100%;accent-color:#14695c}
+.notice,small{font-size:13px}
+#routes details{background:#fffefa;border:1px solid #deded6;border-radius:14px;padding:16px}
+summary{font-weight:650}
+textarea,select{font:inherit;color:inherit;background:white;width:100%;border:1px solid #bacac3;border-radius:8px;padding:10px;font-size:16px}
+textarea{resize:vertical}
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(175px,100%),1fr));gap:10px}
+button{background:#edf3eb}
+button:hover{border-color:#145247}
+:focus-visible{outline:3px solid #bd8529;outline-offset:2px}
+[hidden]{display:none}
+@media(max-width:500px){main{padding:20px 12px}section{padding:16px}nav{gap:12px}table{font-size:13px}.fields{gap:0}}
