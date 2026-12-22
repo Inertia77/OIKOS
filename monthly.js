@@ -74,8 +74,14 @@ else (()=>{
         for(const field of balance.elements)field.value=rows[i][field.name]??'';
         balance.oninput();by('overview').scrollIntoView();
       };
-      tr.insertCell().append(button);
-      for(const n of [item.net,item.surplus,item.delta])tr.insertCell().textContent=n===null?'—':money(n);
+      const first=tr.insertCell();
+      first.dataset.label='月份';
+      first.append(button);
+      for(const [label,n] of [['净资产',item.net],['月结余',item.surplus],['较上一条变化',item.delta]]){
+        const cell=tr.insertCell();
+        cell.dataset.label=label;
+        cell.textContent=n===null?'—':money(n);
+      }
     }
   }
   async function loadRows(){

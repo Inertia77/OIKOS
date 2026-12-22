@@ -47,3 +47,16 @@ footer .period{width:190px;max-width:100%}
 #months td:first-child,#months th:first-child{text-align:left}
 #months button{padding:6px;font-size:14px}
 button:disabled{opacity:.55;cursor:wait}
+@media(max-width:600px){
+  #history{min-width:0}
+  #months{min-width:0}
+  #months thead{display:none}
+  #months,#months tbody,#months tr{display:block;width:100%}
+  #months tr{padding:12px 0;border-top:1px solid #bacac3}
+  #months td{display:flex;align-items:center;justify-content:space-between;gap:10px;border:0;padding:4px 0}
+  #months td::before{content:attr(data-label);color:#48645f;text-align:left}
+  #months td:first-child button{font-size:16px}
+  #history footer{align-items:stretch}
+  #history footer>*{flex:1 1 100%}
+  nav{font-size:13px}
+}
