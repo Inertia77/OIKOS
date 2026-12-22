@@ -37,3 +37,13 @@ button:hover{border-color:#145247}
 :focus-visible{outline:3px solid #bd8529;outline-offset:2px}
 [hidden]{display:none}
 @media(max-width:500px){main{padding:20px 12px}section{padding:16px}nav{gap:12px}table{font-size:13px}.fields{gap:0}}
+#history{margin:22px 0}
+#login button,#saveMonth{background:#145247;color:white}
+#login button{grid-column:1/-1}
+footer .period{width:190px;max-width:100%}
+.scroll{overflow:auto}
+#months{min-width:570px;font-size:14px}
+#months th{vertical-align:bottom}
+#months td:first-child,#months th:first-child{text-align:left}
+#months button{padding:6px;font-size:14px}
+button:disabled{opacity:.55;cursor:wait}

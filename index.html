@@ -2,13 +2,13 @@
 <html lang="zh-CN">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src https://tmktgfhynunrmftlgmnl.supabase.co; script-src 'self'; style-src 'self'; form-action 'none'; base-uri 'none'">
 <title>OIKOS · 个人经济总览</title>
 <link rel="stylesheet" href="style.css">
 <main>
 <header>OIKOS　 /　个人经济管理</header>
-<p class="notice">仅限本页临时试算 · 金额单位为日元。刷新或关闭会清空输入，应用不保存、不上传。</p>
-<nav><a href="#overview">经济总览</a><a href="#career">职业与副业</a><a href="#simulate">情景比较</a></nav>
+<p class="notice">日元 · 输入默认只在本页。登录后点击保存才会上传月度收支、资产负债及储备目标。路线笔记和试算不上传。</p>
+<nav><a href="#overview">经济总览</a><a href="#history">月度记录</a><a href="#career">职业与副业</a><a href="#simulate">情景比较</a></nav>
 <div id="overview" class="hero">
 <small>01　 /　 净资产　JPY</small>
 <h1 id="net">—</h1>
@@ -34,6 +34,24 @@
 <progress max="100" value="0" hidden></progress>
 <p id="gap" role="status"></p>
 <small>按收入中断、每月流出不变估算可支撑月数。空白表示未知，无该项请填 0。</small></section>
+<article id="history">
+<section>
+<h2>月度记录 · INERTIA-CORE</h2>
+<p>沿用 TaskRing 邮箱和密码。刷新后需重新登录。登录会读取历史，点击月份可填回总览。</p>
+<form id="login" autocomplete="off">
+<label>邮箱<input type="email" id="email" autocomplete="username" required></label>
+<label>密码<input type="password" id="password" autocomplete="current-password" required></label>
+<button id="signIn" disabled>登录并读取</button>
+</form>
+<div id="cloud" hidden>
+<footer><label class="period">记录月份（日本时间）<input type="month" id="period" min="1900-01" placeholder="YYYY-MM"></label>
+<button id="saveMonth">保存总览数据</button><button id="reload">刷新历史</button><button id="signOut">退出并清空本页</button></footer>
+<p id="trend"></p>
+<div class="scroll"><table id="months"><thead><tr><th>月份</th><th>净资产</th><th>月结余</th><th>较上一条净资产变化</th></tr></thead><tbody></tbody></table></div>
+</div>
+<p id="status" role="status">未登录，可继续使用本地试算。</p>
+</section>
+</article>
 <article id="career">
 <h2>02　 /　 职业与副业</h2>
 <!-- strategy -->
@@ -67,4 +85,5 @@
 </main>
 <script src="cashflow.js"></script><script src="view.js"></script>
 <script src="overview.js"></script>
+<script src="monthly.js"></script>
 </html>

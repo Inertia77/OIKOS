@@ -17,3 +17,14 @@ assert.equal(overview({...budget,goal:7}).months,0);
 assert.equal(overview({...budget,income:5}).months,null);
 assert.equal(overview({...budget,other:null}).net,null);
 assert.equal(overview({...budget,goal:null}).gap,null);
+const {monthlyValues,trendRows}=require('../monthly.js');
+const raw=Object.fromEntries(Object.entries(budget).map(([k,v])=>[k,String(v)]));
+const record=monthlyValues(raw,'2025-03');
+assert.deepEqual(record,{...budget,period:'2025-03-01'});
+assert.equal(monthlyValues({...raw,goal:''},'2025-01').goal,null);
+for(const month of ['2025-00','2025-13','2025-1',''])assert.throws(()=>monthlyValues(raw,month));
+for(const v of ['','-1','2.5','1e6','1000000000001'])assert.throws(()=>monthlyValues({...raw,income:v},'2025-03'));
+assert.deepEqual(trendRows([record,{...record,reserve:4,period:'2025-01-01'}]),[
+  {period:'2025-03-01',net:-1,surplus:2,delta:3},
+  {period:'2025-01-01',net:-4,surplus:2,delta:null}
+]);
