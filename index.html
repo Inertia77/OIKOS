@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; form-action 'none'; base-uri 'none'">
+<title>OIKOS · 现金流情景比较</title>
+<link rel="stylesheet" href="style.css">
+<main>
+<header>OIKOS　 /　 01　现金流</header>
+<h1>做一个副业项目，<br>手里的钱会怎么变？</h1>
+<p>按日元估算。输入只用于当前页面计算，应用不会保存或上传。收入和成本按每月固定金额计算。</p>
+<form autocomplete="off">
+<section><h2>现有收支</h2>
+<label>可动用余额<input name="reserve" inputmode="numeric" required></label>
+<label>每月到手收入<input name="income" inputmode="numeric" required></label>
+<label>每月总支出<input name="expenses" inputmode="numeric" required></label>
+</section>
+<section><h2>新增项目</h2>
+<label>一次性投入<input name="upfront" inputmode="numeric" required></label>
+<label>每月新增到手收入<input name="side" inputmode="numeric" required></label>
+<label>每月新增成本<input name="cost" inputmode="numeric" required></label>
+</section>
+<footer><label>比较月数<input name="months" value="12" inputmode="numeric" required></label>
+<button disabled id="compare">比较两种情景</button><button type="reset">清空</button></footer>
+</form>
+<p id="message" role="status">金额未知时可分别试算不同假设。没有发生的项目填 0。</p>
+<section id="report" hidden>
+<h2>期末余额差额</h2><strong></strong><p></p>
+<details><summary>每月可动用余额</summary>
+<table><thead><tr><th>月份</th><th>维持现状</th><th>启动项目</th></tr></thead><tbody></tbody></table></details>
+</section>
+</main>
+<script src="cashflow.js"></script><script src="view.js"></script>
+</html>
