@@ -23,23 +23,53 @@ else (()=>{
   const by=id=>document.getElementById(id);
   const login=by('login'),cloud=by('cloud'),balance=by('balance'),period=by('period');
   const body=by('months').querySelector('tbody');
-  const say=s=>{by('status').textContent=s;};
+  const say=s=>{by('status').textContent=s;by('feedback').textContent=s;};
   let token='',rows=[],generation=0,expiry;
   const resource='/rest/v1/oikos_monthly';
   const fields='period,reserve,other,debt,income,expenses,goal,revision';
+  const today=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Tokyo',year:'numeric',month:'2-digit'}).format(new Date());
+  let selected=today(),dirty=false,loaded=false;
+  function stamp(){
+    by('stamp').textContent=selected+'　/　净资产 · '+(dirty?'未保存':rows.some(r=>r.period===selected+'-01')?'已保存':'待录入');
+  }
+  function selectMonth(value){
+    selected=period.value=value;
+    const row=rows.find(r=>r.period===value+'-01');
+    for(const field of balance.elements)field.value=row?.[field.name]??'';
+    dirty=false;balance.oninput();stamp();by('feedback').textContent='';
+  }
+  function account(){
+    for(const id of ['saveMonth','signOut','cloud'])by(id).hidden=!token;
+    for(const id of ['account','connect','hint'])by(id).hidden=!!token;
+    by('access').hidden=true;
+  }
+  by('edit').onclick=()=>{by('editor').hidden=false;period.focus();};
+  by('done').onclick=()=>{by('editor').hidden=true;by('edit').focus();};
+  by('account').onclick=()=>{by('access').hidden=!by('access').hidden;if(!by('access').hidden)by('email').focus();};
+  by('connect').onclick=()=>{by('access').hidden=false;by('email').focus();};
+  const discard=()=>!dirty||confirm('放弃当前未保存的月度修改？');
+  period.onchange=()=>{
+    if(period.value===selected)return;
+    if(!/^(19\d\d|[2-9]\d{3})-(0[1-9]|1[0-2])$/.test(period.value)||!discard()){period.value=selected;return;}
+    selectMonth(period.value);
+  };
+  balance.addEventListener('input',()=>{dirty=true;stamp();by('feedback').textContent='修改尚未保存。';});
+  window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue=true;}});
+  account();selectMonth(selected);render();
   function reset(){
     generation++;
     clearTimeout(expiry);
     token='';rows=[];body.replaceChildren();by('trend').textContent='';
     cloud.hidden=true;login.hidden=false;login.reset();by('password').value='';by('email').value='';
-    balance.reset();balance.oninput();form.reset();
+    loaded=false;account();selectMonth(today());render();by('editor').hidden=true;form.reset();
     for(const node of document.querySelectorAll('#routes form')){node.reset();node.elements.stage.onchange();}
     say('已清空本页，请重新登录。');
     busy(false);
   }
   function busy(value){
-    for(const button of document.querySelectorAll('#history button:not(#signOut)'))button.disabled=value;
+    for(const button of document.querySelectorAll('#history button,#signIn,#saveMonth,#balance input'))button.disabled=value;
     period.disabled=value;
+    by('saveMonth').disabled=value||!loaded;
   }
   async function run(work){
     const id=generation;
@@ -64,15 +94,17 @@ else (()=>{
   function render(){
     body.replaceChildren();
     const trends=trendRows(rows);
+    const recent=trends.slice(0,12).reverse();
+    by('curve').textContent=!token?'登录后查看已保存的月度变化。':recent.length?'再保存一个月份即可比较。':'保存两个月份后显示走势。';
+    if(recent.length>1)plot(by('curve'),[recent.map(x=>x.net)],recent[0].period.slice(0,7)+' 至 '+recent.at(-1).period.slice(0,7)+' · 按已保存记录等距排列');
     by('trend').textContent=rows.length?'共 '+rows.length+' 个月份 · 最新净资产 '+money(trends[0].net)+'。差额与上一条记录比较，缺失月份不补零。':'还没有月度记录。';
     for(const [i,item] of trends.entries()){
       const tr=body.insertRow(),button=document.createElement('button');
       button.textContent=item.period.slice(0,7);
       button.onclick=()=>{
-        if(!confirm('将用该月数据替换当前总览输入，继续吗？'))return;
-        period.value=button.textContent;
-        for(const field of balance.elements)field.value=rows[i][field.name]??'';
-        balance.oninput();by('overview').scrollIntoView();
+        if(!discard())return;
+        selectMonth(button.textContent);location.hash='overview';navigate();
+        by('edit').click();
       };
       const first=tr.insertCell();
       first.dataset.label='月份';
@@ -91,7 +123,10 @@ else (()=>{
       all.push(...page);
       if(page.length<100)break;
     }
-    rows=all;render();say('已读取月度记录。');
+    rows=all;loaded=true;render();
+    if(!dirty)selectMonth(rows[0]?.period.slice(0,7)||today());
+    else stamp();
+    say('已读取月度记录。');
   }
   login.onsubmit=e=>{
     e.preventDefault();
@@ -102,14 +137,13 @@ else (()=>{
       if(!auth.access_token)throw Error('登录未完成。');
       token=auth.access_token;
       expiry=setTimeout(reset,Math.min(3600,auth.expires_in||3600)*1000);
-      login.hidden=true;cloud.hidden=false;
-      period.value=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Tokyo',year:'numeric',month:'2-digit'}).format(new Date());
+      login.hidden=true;account();
       await loadRows();
     });
   };
   by('reload').onclick=()=>run(loadRows);
   by('saveMonth').onclick=()=>run(async()=>{
-    const row=monthlyValues(Object.fromEntries(new FormData(balance)),period.value);
+    const row=monthlyValues(Object.fromEntries([...balance.elements].map(f=>[f.name,normalizeAmount(f.value)])),period.value);
     const previous=rows.find(r=>r.period===row.period);
     if(previous&&!confirm('更新 '+period.value+' 已有记录？净资产将从 '+money(overview(previous).net)+' 变为 '+money(overview(row).net)+'。')){say('已取消。');return;}
     const {period:date,...values}=row;
@@ -121,9 +155,10 @@ else (()=>{
     if(verified.length!==1||verified[0].revision!==result[0].revision||
        Object.keys(row).some(k=>verified[0][k]!==row[k]))throw Error('回读不一致，请刷新核对。');
     rows=[verified[0],...rows.filter(r=>r.period!==date)].sort((a,b)=>b.period.localeCompare(a.period));
-    render();say(date.slice(0,7)+' 已保存并回读核对。');
+    selectMonth(date.slice(0,7));render();say(date.slice(0,7)+' 已保存并回读核对。');
   });
   by('signOut').onclick=()=>{
+    if(!discard())return;
     const current=token;
     reset();
     fetch(url+'/auth/v1/logout?scope=local',{method:'POST',headers:{apikey,Authorization:'Bearer '+current},

@@ -2,22 +2,38 @@
 <html lang="zh-CN">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src https://tmktgfhynunrmftlgmnl.supabase.co; script-src 'self'; style-src 'self'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; connect-src https://tmktgfhynunrmftlgmnl.supabase.co; script-src 'self'; style-src 'self'; form-action 'none'; base-uri 'none'">
 <title>OIKOS · 个人经济总览</title>
 <link rel="stylesheet" href="style.css">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#103c32">
+<aside><header><img width="42" height="42" alt="" src="icon.svg"> OIKOS</header>
+<nav><a href="#overview">经济总览</a><a href="#history">月度记录</a><a href="#career">成长路线</a><a href="#simulate">情景比较</a></nav></aside>
 <main>
-<header>OIKOS　 /　个人经济管理</header>
-<p class="notice">日元 · 输入默认只在本页。登录后点击保存才会上传月度收支、资产负债及储备目标。路线笔记和试算不上传。</p>
-<nav><a href="#overview">经济总览</a><a href="#history">月度记录</a><a href="#career">职业与副业</a><a href="#simulate">情景比较</a></nav>
-<div id="overview" class="hero">
-<small>01　 /　 净资产　JPY</small>
-<h1 id="net">—</h1>
+<footer><small>OIKOS　 /　个人经济管理　·　JPY</small>
+<button id="account">登录</button><button id="signOut" hidden>退出并清空</button></footer>
+<p id="status" role="status">本页试算 · 登录后可保存月度记录。</p>
+<div id="access" hidden><section><h2>登录 INERTIA-CORE</h2><p>使用 TaskRing 邮箱与密码。刷新后需重新登录。</p>
+<form id="login" autocomplete="off">
+<label>邮箱<input type="email" id="email" autocomplete="username" required></label>
+<label>密码<input type="password" id="password" autocomplete="current-password" required></label>
+<button id="signIn" disabled>登录并读取</button>
+</form>
+</section></div>
+<article id="overview">
+<footer><h1>经济总览</h1><button id="edit">编辑月份</button></footer>
+<div class="hero"><svg viewBox="0 0 440 220" aria-hidden="true"><circle cx="335" cy="66" r="31" fill="#efc887"/><g id="ridge" fill="none" stroke="#edc887" opacity=".42"></g></svg>
+<small id="stamp"></small><h1 id="net">—</h1>
 <div class="metrics">
 <div>总资产<b id="assets">—</b></div>
 <div>每月结余<b id="surplus">—</b></div>
 <div>现金可支撑<b id="coverage">—</b></div>
 </div>
 </div>
+
+<div id="editor" hidden><footer><label class="period">记录月份（日本时间）<input type="month" id="period" min="1900-01" max="9999-12" placeholder="YYYY-MM"></label>
+<button id="done">收起编辑</button></footer>
 <form id="balance" autocomplete="off">
 <section><h2>资产与负债</h2>
 <label>可动用现金<input name="reserve" inputmode="numeric"></label>
@@ -30,37 +46,29 @@
 <label>现金储备目标（选填）<input name="goal" inputmode="numeric"></label>
 </section>
 </form>
+
+<p>没有的项目请填 0。保存时仅上传上述金额及月份。切换到空白月份会清空表单。</p>
+<button id="saveMonth" hidden>保存本月记录</button><button id="connect">登录后保存</button><p role="status" id="feedback"></p></div>
+<div class="cards"><section><h2>净资产走势</h2><div id="curve"></div><a href="#history">查看月度记录 →</a></section>
+<section><h2>资产构成</h2><p id="mix"></p><progress id="allocation" max="100" hidden aria-label="现金占比"></progress></section></div>
 <section><h2>储备进度</h2>
-<progress max="100" value="0" hidden></progress>
+<progress id="goalBar" aria-label="储备进度" max="100" value="0" hidden></progress>
 <p id="gap" role="status"></p>
 <small>按收入中断、每月流出不变估算可支撑月数。空白表示未知，无该项请填 0。</small></section>
-<article id="history">
-<section>
-<h2>月度记录 · INERTIA-CORE</h2>
-<p>沿用 TaskRing 邮箱和密码。刷新后需重新登录。登录会读取历史，点击月份可填回总览。</p>
-<form id="login" autocomplete="off">
-<label>邮箱<input type="email" id="email" autocomplete="username" required></label>
-<label>密码<input type="password" id="password" autocomplete="current-password" required></label>
-<button id="signIn" disabled>登录并读取</button>
-</form>
-<div id="cloud" hidden>
-<footer><label class="period">记录月份（日本时间）<input type="month" id="period" min="1900-01" placeholder="YYYY-MM"></label>
-<button id="saveMonth">保存总览数据</button><button id="reload">刷新历史</button><button id="signOut">退出并清空本页</button></footer>
+
+</article><article id="history" hidden><h1>月度记录</h1><p id="hint">登录后可查看云端记录。</p>
+<section id="cloud" hidden><button id="reload">刷新历史</button>
 <p id="trend"></p>
-<div class="scroll"><table id="months"><thead><tr><th>月份</th><th>净资产</th><th>月结余</th><th>较上一条净资产变化</th></tr></thead><tbody></tbody></table></div>
-</div>
-<p id="status" role="status">未登录，可继续使用本地试算。</p>
-</section>
-</article>
+<div class="scroll"><table id="months"><thead><tr><th>月份</th><th>净资产</th><th>月结余</th><th>较上一条净资产变化</th></tr></thead><tbody></tbody></table></div></section></article>
 <article id="career">
-<h2>02　 /　 职业与副业</h2>
+<h2>成长路线</h2>
 <!-- strategy -->
-<p>分别记录每条路线的判断依据。试算只计入相对现状的增量，已计入月收入的部分无需重复填写。</p>
+<p>路线笔记和试算仅在本页保留。分别记录每条路线的判断依据。试算只计入相对现状的增量，已计入月收入的部分无需重复填写。</p>
 <div id="routes"></div>
 </article>
 <article id="simulate">
-<h2>03　 /　 现金流情景比较</h2>
-<p id="source">可独立试算，也可从上方选择路线带入数据。</p>
+<h2>现金流情景比较</h2>
+<p id="source">可独立试算，也可从成长路线带入数据。</p>
 <form id="calculator" autocomplete="off">
 <section><h2>现有收支</h2>
 <label>可动用余额<input name="reserve" inputmode="numeric" required></label>
@@ -78,12 +86,12 @@
 <p id="message" role="status">金额未知时可分别试算不同假设。没有发生的项目填 0。</p>
 <section id="report" hidden>
 <h2>期末余额差额</h2><strong></strong><p></p>
-<details><summary>每月可动用余额</summary>
+<div id="projection"></div><details><summary>每月可动用余额</summary>
 <table><thead><tr><th>月份</th><th>维持现状</th><th>启动项目</th></tr></thead><tbody></tbody></table></details>
 </section>
 </article>
 </main>
-<script src="cashflow.js"></script><script src="view.js"></script>
+<script src="cashflow.js"></script><script src="dashboard.js"></script><script src="view.js"></script>
 <script src="overview.js"></script>
 <script src="monthly.js"></script>
 </html>

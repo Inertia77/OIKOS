@@ -16,17 +16,23 @@ if(typeof module!=='undefined') module.exports={amount,overview};
 else {
   const el=id=>document.getElementById(id);
   const balance=el('balance');
-  const read=node=>Object.fromEntries([...new FormData(node)].map(([k,v])=>[k,amount(v)]));
+  const read=node=>Object.fromEntries([...node.elements].map(f=>[f.name,amount(normalizeAmount(f.value))]));
   function refresh(){
     const values=read(balance);
     const r=overview(values);
     for(const k of ['assets','net','surplus']) el(k).textContent=r[k]===null?'—':money(r[k]);
     el('coverage').textContent=r.coverage===null ? (values.expenses===0?'无流出':'—') :
       (Math.floor(r.coverage*10)/10).toFixed(1)+' 个月';
-    const bar=document.querySelector('progress');
+    const bar=el('goalBar');
     bar.hidden=r.gap===null;
     bar.value=bar.hidden?0:Math.min(100,100*values.reserve/values.goal);
-    const invalid=[...balance.elements].some(x=>x.value.trim() && amount(x.value)===null);
+    const mix=el('allocation');
+    mix.hidden=!r.assets;
+    mix.value=r.assets?100*values.reserve/r.assets:0;
+    el('mix').textContent=r.assets===null?'录入现金和其他资产后查看占比。':
+      '现金 '+money(values.reserve)+' · 其他 '+money(values.other)+' · 负债 '+(values.debt===null?'—':money(values.debt))+
+      (r.assets?' · 现金占比 '+mix.value.toFixed(1)+'%':'');
+    const invalid=[...balance.elements].some(x=>x.value.trim() && amount(normalizeAmount(x.value))===null);
     el('gap').textContent=invalid?'请用非负整数填写金额，单项上限为一万亿日元。':
       r.gap===null?'填入可动用现金和大于零的目标，即可查看差额。':
       r.gap===0?'现金已达到目标。':'还差 '+money(r.gap)+'。'+
@@ -67,8 +73,8 @@ else {
         form.elements.namedItem(k).value=field.value;
       }
       clear();
-      source.textContent=title+' · 已复制当前数值。上方更新后请重新带入。';
-      el('simulate').scrollIntoView();
+      source.textContent=title+' · 已复制当前数值。修改原始数据后请重新带入。';
+      location.hash='simulate';navigate();
       form.elements.months.focus({preventScroll:true});
     };
     panel.append(heading,note,entry);
