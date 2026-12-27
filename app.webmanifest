@@ -1,0 +1,18 @@
+{
+  "id": "./",
+  "name": "OIKOS",
+  "short_name": "OIKOS",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "theme_color": "#103c32",
+  "background_color": "#103c32",
+  "icons": [
+    {
+      "src": "icon.svg?v=gold1",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
