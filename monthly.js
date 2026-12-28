@@ -24,7 +24,8 @@ else (()=>{
   const login=by('login'),cloud=by('cloud'),balance=by('balance'),period=by('period');
   const body=by('months').querySelector('tbody');
   const say=s=>{by('status').textContent=s;by('feedback').textContent=s;};
-  let token='',rows=[],generation=0,expiry;
+  let token='',rows=[],generation=0;
+  const session=inertiaSession('oikos',url,apikey,reset);
   const resource='/rest/v1/oikos_monthly';
   const fields='period,reserve,other,debt,income,expenses,goal,revision';
   const today=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Tokyo',year:'numeric',month:'2-digit'}).format(new Date());
@@ -58,7 +59,6 @@ else (()=>{
   account();selectMonth(selected);render();
   function reset(){
     generation++;
-    clearTimeout(expiry);
     token='';rows=[];body.replaceChildren();by('trend').textContent='';
     cloud.hidden=true;login.hidden=false;login.reset();by('password').value='';by('email').value='';
     loaded=false;account();selectMonth(today());render();by('editor').hidden=true;form.reset();
@@ -78,15 +78,23 @@ else (()=>{
     catch(e){if(id===generation)say(e instanceof TypeError?'连接失败，请检查网络或浏览器限制。':e.message);}
     finally{if(id===generation)busy(false);}
   }
-  async function request(path,method='GET',payload){
+  async function request(path,method='GET',payload,retry=true){
     const id=generation,headers={apikey,'Content-Type':'application/json'};
-    if(token)headers.Authorization='Bearer '+token;
+    if(token){
+      const active=await session.access();
+      if(id!==generation)throw Error('登录已变更。');
+      token=active;headers.Authorization='Bearer '+token;
+    }
     if(path.startsWith(resource))headers.Prefer='return=representation';
     const response=await fetch(url+path,{method,headers,body:JSON.stringify(payload),
       cache:'no-store',credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(20000)});
     const data=await response.json().catch(()=>null);
     if(id!==generation)throw Error('会话已关闭。');
-    if(response.status===401&&token){reset();throw Error('请重新登录。');}
+    if(response.status===401&&token&&retry){
+      const active=await session.access(token);
+      if(id!==generation)throw Error('登录已变更。');
+      token=active;return request(path,method,payload,false);
+    }
     if(!response.ok||!data)throw Error(!token?'登录失败，请检查账号和密码。':
       response.status===409?'月份已有记录，请刷新后核对。':'请求失败，请刷新核对数据或检查账号权限。');
     return data;
@@ -126,7 +134,7 @@ else (()=>{
     rows=all;loaded=true;render();
     if(!dirty)selectMonth(rows[0]?.period.slice(0,7)||today());
     else stamp();
-    say('已读取月度记录。');
+    say('已读取月度记录。'+(session.persisted()?'':'浏览器未允许保存登录，本页关闭后需重新登录。'));
   }
   login.onsubmit=e=>{
     e.preventDefault();
@@ -134,9 +142,7 @@ else (()=>{
       const credentials={email:by('email').value.trim(),password:by('password').value};
       by('password').value='';
       const auth=await request('/auth/v1/token?grant_type=password','POST',credentials);
-      if(!auth.access_token)throw Error('登录未完成。');
-      token=auth.access_token;
-      expiry=setTimeout(reset,Math.min(3600,auth.expires_in||3600)*1000);
+      token=session.begin(auth,by('remember').checked);
       login.hidden=true;account();
       await loadRows();
     });
@@ -160,12 +166,18 @@ else (()=>{
   by('signOut').onclick=()=>{
     if(!discard())return;
     const current=token;
-    reset();
+    session.forget();reset();
     fetch(url+'/auth/v1/logout?scope=local',{method:'POST',headers:{apikey,Authorization:'Bearer '+current},
       credentials:'omit',redirect:'error',referrerPolicy:'no-referrer'}).then(r=>{
       if(!r.ok)throw Error();
     }).catch(()=>{if(!token)say('本页已清空，服务器退出未确认。');});
   };
   window.addEventListener('pagehide',reset);
-  busy(false);
+  function resume(){
+    token=session.restore();
+    if(token){login.hidden=true;account();run(loadRows)}
+    else busy(false);
+  }
+  window.addEventListener('pageshow',e=>{if(e.persisted)resume()});
+  resume();
 })();

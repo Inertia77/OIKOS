@@ -4,7 +4,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; connect-src https://tmktgfhynunrmftlgmnl.supabase.co; script-src 'self'; worker-src 'self'; manifest-src 'self'; style-src 'self'; form-action 'none'; base-uri 'none'">
 <title>OIKOS · 个人经济总览</title>
-<link rel="stylesheet" href="style.css?v=c287fcf">
+<link rel="stylesheet" href="style.css?v=login1">
 <link rel="icon" href="icon.svg?v=gold1" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=gold1">
 <link rel="manifest" href="app.webmanifest">
@@ -15,11 +15,11 @@
 <footer><small>OIKOS　 /　个人经济管理　·　JPY</small>
 <button id="account">登录</button><button id="signOut" hidden>退出并清空</button></footer>
 <p id="status" role="status">本页试算 · 登录后可保存月度记录。</p>
-<div id="access" hidden><section><h2>登录 INERTIA-CORE</h2><p>使用 TaskRing 邮箱与密码。刷新后需重新登录。</p>
+<div id="access" hidden><section><h2>登录 INERTIA-CORE</h2><p>使用 INERTIA 账号。刷新后保留登录，共用设备请勿勾选。</p>
 <form id="login" autocomplete="off">
 <label>邮箱<input type="email" id="email" autocomplete="username" required></label>
 <label>密码<input type="password" id="password" autocomplete="current-password" required></label>
-<button id="signIn" disabled>登录并读取</button>
+<label><input type="checkbox" id="remember"> 在此设备保持登录（仅限个人设备）</label><button id="signIn" disabled>登录并读取</button>
 </form>
 </section></div>
 <article id="overview">
@@ -94,6 +94,6 @@
 </main>
 <script src="cashflow.js?v=c287fcf"></script><script src="dashboard.js?v=c287fcf"></script><script src="view.js?v=c287fcf"></script>
 <script src="overview.js?v=c287fcf"></script>
-<script src="monthly.js?v=c287fcf"></script>
+<script src="session.js?v=1"></script><script src="monthly.js?v=login1"></script>
 <script src="pwa.js"></script>
 </html>

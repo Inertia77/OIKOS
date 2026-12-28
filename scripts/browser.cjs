@@ -12,7 +12,7 @@ async function check(browser,width){
     if(url.protocol==='file:')return route.continue();
     if(!url.hostname.endsWith('.supabase.co'))return route.abort();
     let json=saved;
-    if(url.pathname.startsWith('/auth/'))json={access_token:'mock',expires_in:3600};
+    if(url.pathname.startsWith('/auth/'))json={access_token:'mock',refresh_token:'fixture',expires_in:3600};
     else if(req.method()==='POST')json=saved=[{...req.postDataJSON(),revision:'first'}];
     else if(req.method()==='PATCH')json=conflict?[]:saved=[{...saved[0],...req.postDataJSON(),revision:'second'}];
     return route.fulfill({json,headers:{'Access-Control-Allow-Origin':'*'}});
@@ -53,8 +53,44 @@ async function check(browser,width){
   await page.close();
   console.log('Browser checks passed at width',width);
 }
+async function sessionChecks(browser,remember){
+ const ctx=await browser.newContext({serviceWorkers:'block'});
+ let passwords=0,refreshes=0,writes=0,reject=false;
+ const url=pathToFileURL('index.html').href;
+ await ctx.route('https://*.supabase.co/**',async route=>{
+   const req=route.request(),headers={'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'*','Access-Control-Allow-Methods':'POST,GET,PATCH,OPTIONS'};
+   if(req.method()==='OPTIONS')return route.fulfill({status:204,headers});
+   if(req.url().includes('/token?')){
+     if(req.url().includes('grant_type=password'))passwords++;else refreshes++;
+     return route.fulfill({headers,json:{access_token:'sample'+refreshes,refresh_token:'fixture'+refreshes,expires_in:3600}});
+   }
+   if(req.url().includes('/rest/')){
+     if(req.method()!=='GET')writes++;
+     if(reject&&req.headers().authorization==='Bearer sample0')return route.fulfill({headers,status:401,json:{}});
+   }
+   return route.fulfill({headers,json:[]});
+ });
+ ctx.setDefaultTimeout(7000);
+ let p=await ctx.newPage();await p.goto(url);
+ await p.click('#account');
+ await p.fill('#email','demo@example.invalid');await p.fill('#password','synthetic');
+ if(remember)await p.check('#remember');
+ await p.click('#signIn');
+ const ready=()=>p.locator('#status').filter({hasText:/已读取月度记录/}).waitFor();
+ await ready();reject=true;
+ for(let n=0;n<4;n++){await p.reload();await ready()}
+ assert.equal(passwords,1);assert.equal(refreshes,1);
+ await p.close();p=await ctx.newPage();await p.goto(url);
+ if(remember){
+   await ready();
+   await p.click('#signOut');await p.reload();
+ }
+ await p.waitForSelector('#account');
+ assert.equal(writes,0);assert.equal(passwords,1);assert.equal(refreshes,1);
+ await ctx.close();
+}
 (async()=>{
   const browser=await chromium.launch({channel:'chrome'});
-  try{for(const width of [1280,360,320])await check(browser,width);}
+  try{for(const remember of [false,true])await sessionChecks(browser,remember);for(const width of [1280,360,320])await check(browser,width);}
   finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});
