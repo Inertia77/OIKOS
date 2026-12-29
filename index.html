@@ -2,9 +2,9 @@
 <html lang="zh-CN">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; connect-src https://tmktgfhynunrmftlgmnl.supabase.co; script-src 'self'; worker-src 'self'; manifest-src 'self'; style-src 'self'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; frame-src 'self'; img-src 'self'; connect-src https://tmktgfhynunrmftlgmnl.supabase.co; script-src 'self'; worker-src 'self'; manifest-src 'self'; style-src 'self'; form-action 'none'; base-uri 'none'">
 <title>OIKOS · 个人经济总览</title>
-<link rel="stylesheet" href="style.css?v=login1">
+<link rel="stylesheet" href="style.css?v=venture1">
 <link rel="icon" href="icon.svg?v=gold1" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=gold1">
 <link rel="manifest" href="app.webmanifest">
@@ -63,6 +63,11 @@
 <div class="scroll"><table id="months"><thead><tr><th>月份</th><th>净资产</th><th>月结余</th><th>较上一条净资产变化</th></tr></thead><tbody></tbody></table></div></section></article>
 <article id="career">
 <h2>成长路线</h2>
+<details id="venture">
+  <summary>经济行动 · 记录投入与成果</summary>
+  <iframe title="经济行动记录" loading="lazy" src="/TaskRing/?venture=economy" width="100%" height="470" referrerpolicy="no-referrer"></iframe>
+  <a href="/TaskRing/?venture=economy" target="_blank" rel="noopener noreferrer">在独立窗口记录 ↗</a>
+</details>
 <!-- strategy -->
 <p>路线笔记和试算仅在本页保留。分别记录每条路线的判断依据。试算只计入相对现状的增量，已计入月收入的部分无需重复填写。</p>
 <div id="routes"></div>
