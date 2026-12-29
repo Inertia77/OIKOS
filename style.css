@@ -125,3 +125,4 @@ main:has(#conceal:checked)>.covered{display:block;padding:20px;background:#e4ede
 #report .scroll:focus-visible{outline:2px solid #155849;outline-offset:3px}
 #overview a[href="#history"],#venture a{display:flex;align-items:center;min-height:44px}
 #months button{min-height:44px}
+@media(max-width:380px){main>footer:first-child .iap:before{content:"OIKOS　"}footer .shield{font-size:14px}#account,#signOut{padding-inline:8px;min-height:44px}}
