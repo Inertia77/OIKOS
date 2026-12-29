@@ -4,7 +4,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; frame-src 'self'; img-src 'self'; connect-src https://tmktgfhynunrmftlgmnl.supabase.co; script-src 'self'; worker-src 'self'; manifest-src 'self'; style-src 'self'; form-action 'none'; base-uri 'none'">
 <title>OIKOS · 个人经济总览</title>
-<link rel="stylesheet" href="style.css?v=portal2">
+<link rel="stylesheet" href="style.css?v=privacy3">
 <link rel="icon" href="icon.svg?v=gold1" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=gold1">
 <link rel="manifest" href="app.webmanifest">
@@ -13,7 +13,8 @@
 <nav><a href="#overview">经济总览</a><a href="#history">月度记录</a><a href="#career">成长路线</a><a href="#simulate">情景比较</a></nav></aside>
 <main>
 <footer><a class="iap" href="https://inertia77.github.io/IAP/" target="_blank" rel="noopener noreferrer" aria-label="IAP 应用中心（新标签页）">IAP ↗</a><small>OIKOS　 /　个人经济管理　·　JPY</small>
-<button id="account">登录</button><button id="signOut" hidden>退出并清空</button></footer>
+<label class="shield"><input id="conceal" type="checkbox" autocomplete="off">隐藏内容</label><button id="account">登录</button><button id="signOut" hidden title="退出并清空本页内容，不删除云端记录">退出登录</button></footer>
+<p class="covered">内容已隐藏。取消勾选即可恢复显示。此功能仅遮挡当前页面，不会退出账号。</p>
 <p id="status" role="status">本页试算 · 登录后可保存月度记录。</p>
 <div id="access" hidden><section><h2>登录 INERTIA-CORE</h2><p>使用 INERTIA 账号。刷新后保留登录，共用设备请勿勾选。</p>
 <form id="login" autocomplete="off">
@@ -93,7 +94,7 @@
 <section id="report" hidden>
 <h2>期末余额差额</h2><strong></strong><p></p>
 <div id="projection"></div><details><summary>每月可动用余额</summary>
-<table><thead><tr><th>月份</th><th>维持现状</th><th>启动项目</th></tr></thead><tbody></tbody></table></details>
+<div class="scroll" role="region" tabindex="0" aria-label="月度余额比较，可横向滚动"><table><thead><tr><th>月份</th><th>维持现状</th><th>启动项目</th></tr></thead><tbody></tbody></table></div></details>
 </section>
 </article>
 </main>
