@@ -110,3 +110,18 @@ input[type=email],input[type=password]{text-align:left}
 
 .iap{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:40px;font:600 14px system-ui;letter-spacing:0;color:inherit;text-decoration:underline;text-underline-offset:4px}
 @media(max-width:480px){main>footer:first-child small{display:none}main>footer:first-child .iap:before{content:"OIKOS · JPY　";font-family:Georgia}}
+
+/* Screen privacy and financial figures */
+footer .shield{display:flex;width:auto;align-items:center;gap:6px;min-height:44px;cursor:pointer}
+#conceal{width:18px;height:18px;accent-color:#155849;margin:0}
+.covered{display:none}
+main:has(#conceal:checked)>:not(footer,.covered),
+main:has(#conceal:checked) :is(#account,#signOut){display:none}
+main:has(#conceal:checked)>.covered{display:block;padding:20px;background:#e4ede6;border-radius:12px}
+#net,.metrics b,#report strong,input[inputmode=numeric]{font-variant-numeric:tabular-nums}
+#report table{table-layout:auto;white-space:nowrap}
+#report :is(th,td){padding:10px 8px}
+#report :is(th,td):first-child{text-align:left}
+#report .scroll:focus-visible{outline:2px solid #155849;outline-offset:3px}
+#overview a[href="#history"],#venture a{display:flex;align-items:center;min-height:44px}
+#months button{min-height:44px}
