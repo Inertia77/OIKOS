@@ -107,3 +107,6 @@ input[type=email],input[type=password]{text-align:left}
 #venture summary{cursor:pointer;font-weight:650;line-height:1.6}
 #venture iframe{border:0;display:block;margin:12px 0;border-radius:10px;background:transparent}
 #venture a{color:inherit;font-size:14px}
+
+.iap{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:40px;font:600 14px system-ui;letter-spacing:0;color:inherit;text-decoration:underline;text-underline-offset:4px}
+@media(max-width:480px){main>footer:first-child small{display:none}main>footer:first-child .iap:before{content:"OIKOS · JPY　";font-family:Georgia}}

@@ -19,6 +19,16 @@ async function check(browser,width){
   });
   page.setDefaultTimeout(6000);
   await page.goto(pathToFileURL('index.html').href);
+  await page.evaluate(() => {
+    const link = document.querySelector('a.iap');
+    const rect = link.getBoundingClientRect();
+    if (link.href !== 'https://inertia77.github.io/IAP/' || link.target !== '_blank' ||
+        !link.relList.contains('noopener') || !link.relList.contains('noreferrer') ||
+        rect.width < 40 || rect.height < 36 || rect.left < 0 || rect.right > innerWidth ||
+        !link.contains(document.elementFromPoint(rect.x + rect.width/2, rect.y + rect.height/2))) {
+      throw Error('IAP portal link unavailable at width ' + innerWidth);
+    }
+  });
   await page.click('#edit');
   for(const [name,n] of Object.entries({reserve:7,other:2,debt:10,income:8,expenses:6,goal:12}))
     await page.fill('#balance [name='+name+']',String(n));
