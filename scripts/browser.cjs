@@ -59,6 +59,15 @@ async function check(browser,width){
   await page.click('#compare');
   await page.waitForSelector('#projection svg');
   assert.equal(await page.locator('#report tbody tr').count(),13);
+  assert.ok(await page.locator('#projection polyline').last().getAttribute('stroke-dasharray'));
+  await page.fill('#calculator [name=upfront]','0');
+  await page.click('#compare');
+  assert.match(await page.innerText('#projection'),/全程重合/);
+  await page.evaluate(()=>plot(document.querySelector('#curve'),[[-1,0,1]],'Test',['2024-12','2025-01','2025-04']));
+  assert.match(await page.textContent('#curve'),/缺 2 个月/);
+  assert.equal(await page.locator('#curve circle').count(),3);
+  assert.equal(await page.locator('#curve polyline[stroke-dasharray=none]').count(),1);
+  assert.match(await page.locator('#curve svg').getAttribute('aria-label'),/0 円/);
   assert.deepEqual(errors,[]);
   await page.close();
   console.log('Browser checks passed at width',width);
