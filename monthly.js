@@ -104,7 +104,7 @@ else (()=>{
     const trends=trendRows(rows);
     const recent=trends.slice(0,12).reverse();
     by('curve').textContent=!token?'登录后查看已保存的月度变化。':recent.length?'再保存一个月份即可比较。':'保存两个月份后显示走势。';
-    if(recent.length>1)plot(by('curve'),[recent.map(x=>x.net)],recent[0].period.slice(0,7)+' 至 '+recent.at(-1).period.slice(0,7)+' · 按已保存记录等距排列');
+    if(recent.length>1)plot(by('curve'),[recent.map(x=>x.net)],recent[0].period.slice(0,7)+' 至 '+recent.at(-1).period.slice(0,7)+' · 按已保存记录等距排列',recent.map(x=>x.period));
     by('trend').textContent=rows.length?'共 '+rows.length+' 个月份 · 最新净资产 '+money(trends[0].net)+'。差额与上一条记录比较，缺失月份不补零。':'还没有月度记录。';
     for(const [i,item] of trends.entries()){
       const tr=body.insertRow(),button=document.createElement('button');

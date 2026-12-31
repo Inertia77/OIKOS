@@ -21,7 +21,7 @@ form.onsubmit=e=>{
     }
     const change=values.side-values.cost;
     report.querySelector('p').textContent+=!values.upfront?'无需前期投入。':change>0?'按固定增量预计第 '+Math.ceil(values.upfront/change)+' 个月回本。':'按当前增量无法回本。';
-    plot(get('projection'),[r.series.map(x=>x.base),r.series.map(x=>x.scenario)],'现状（绿）与项目（金） · 启动至第 '+values.months+' 月');
+    plot(get('projection'),[r.series.map(x=>x.base),r.series.map(x=>x.scenario)],'现状（绿实线）与项目（金虚线） · 启动至第 '+values.months+' 月');
     report.hidden=false;
     message.scrollIntoView({block:'nearest'});
   }catch(error){message.textContent=error.message;}
